@@ -14,9 +14,16 @@ from hackwatch.models import Hackathon
 FEED = "https://api.lu.ma/discover/get-paginated-events"
 DETAIL = "https://api.lu.ma/event/get"
 PARIS = "discplace-NdLrh1xJfeotJZC"
+# Catégorie « AI » de https://luma.com/ai, centrée sur Paris : sans coordonnées, Luma localise par
+# l'IP de l'appelant (les serveurs GitHub sont aux États-Unis).
+AI_CATEGORY = {"discover_category_api_id": "cat-ai", "latitude": 48.8566, "longitude": 2.3522}
 HEADERS = {"User-Agent": "hackwatch/0.1 (veille perso de hackathons ; usage non commercial)"}
-KEYWORDS = re.compile(r"\b(hack|generathon|buildathon|datathon|ideathon|game[ -]?jam)", re.I)
-MAX_DETAILS = 15  # une requête de plus par candidat (titre ou calendrier correspondant), plafonné
+# Hackathons, formats « -thon », et concours de recherche (ex. « Largest Post-Training Competition Ever »).
+KEYWORDS = re.compile(
+    r"\b(hack|generathon|buildathon|datathon|ideathon|game[ -]?jam|competition|compétition|concours"
+    r"|post-training|fine-tun|rlhf|leaderboard)", re.I)
+MAX_DETAILS = 30  # une requête de plus par candidat (titre ou calendrier correspondant), plafonné
+MAX_PAGES = 4
 
 
 def _text(node) -> str:
@@ -109,11 +116,28 @@ def calendar_urls(path: Path = PROFILE) -> list[str]:
         return []
 
 
+def discover(client: httpx.Client, params: dict, max_pages: int = MAX_PAGES) -> dict:
+    """Flux de découverte Luma, page par page (curseur next_cursor), plafonné à max_pages."""
+    entries, cursor = [], None
+    for _ in range(max_pages):
+        r = client.get(FEED, params={**params, "pagination_limit": 50,
+                                     **({"pagination_cursor": cursor} if cursor else {})})
+        r.raise_for_status()
+        page = r.json()
+        entries += page.get("entries", [])
+        cursor = page.get("next_cursor")
+        if not (cursor and page.get("has_more", True)):
+            break
+    return {"entries": entries}
+
+
 def fetch(client: httpx.Client | None = None) -> list[Hackathon]:
     client = client or httpx.Client(headers=HEADERS, timeout=30)
-    r = client.get(FEED, params={"discover_place_api_id": PARIS, "pagination_limit": 50})
-    r.raise_for_status()
-    feeds = [r.json()]
+    feeds = [discover(client, {"discover_place_api_id": PARIS})]
+    try:
+        feeds.append(discover(client, AI_CATEGORY))
+    except Exception as e:  # la catégorie IA complète le flux Paris, elle ne doit pas le bloquer
+        print(f"[warn] flux Luma IA en échec : {e}", file=sys.stderr)
     for url in calendar_urls():  # une page par calendrier ; un calendrier en échec ne bloque pas les autres
         try:
             page = client.get(url, follow_redirects=True)

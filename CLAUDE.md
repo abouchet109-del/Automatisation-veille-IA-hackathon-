@@ -23,7 +23,7 @@ Plan de travail par phases : `PLAN.md`. Une session = une phase.
 - Email : « principaux » (score ≥ seuil, groupés par axe) + tableau « Autres » (reste de ce qui passe les filtres, tronqué à 150) ; les deux sont marqués envoyés. `--preview f.html` écrit le HTML sans envoi ni marquage.
 
 ## Sources (phase 4)
-- Actives : devpost, ctftime, luma (flux Paris + détail des candidats), agorize (API JSON, challenges ouverts, marqués en ligne), lablab (RSC Next.js), mlh (JSON Inertia ; aucun événement en ligne/Paris actuellement), devfolio (lieu absent : seulement les événements en ligne), unstop (API, 5 pages), dev.events (JSON-LD ; hackathons en ligne).
+- Actives : devpost, ctftime, luma (flux Paris + catégorie IA centrée sur Paris par lat/long + calendriers, paginés ; mots-clés hackathon, « -thon », compétition/concours, post-training, fine-tuning ; détail des candidats), agorize (API JSON, challenges ouverts, marqués en ligne), lablab (RSC Next.js), mlh (JSON Inertia ; aucun événement en ligne/Paris actuellement), devfolio (lieu absent : seulement les événements en ligne), unstop (API, 5 pages), dev.events (JSON-LD ; hackathons en ligne).
 - Abandonnées : NVIDIA Open Hackathons (Salesforce Aura, 100 % JS, pas de données dans le HTML ni dans le sitemap), GENCI (HTML sans données structurées, hackathons déjà passés).
 - `main.dedupe` retire les doublons de titre entre sources (ordre de `SOURCES`).
 - Piège : un parser ne doit pas marquer « en ligne » un événement hybride ou sans lieu ; en cas de doute `is_online=False` + lieu brut.

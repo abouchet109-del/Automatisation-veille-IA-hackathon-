@@ -2,6 +2,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+import httpx
+
 from hackwatch import filters
 from hackwatch.sources import agorize, ctftime, devevents, devfolio, devpost, lablab, luma, mlh, unstop
 
@@ -71,6 +73,28 @@ def test_luma_registration_closed():
     for e in feed["entries"]:
         e["registration_availability"] = "sold-out"
     assert not luma.parse(feed)[0].registration_open
+
+
+def test_luma_research_competition_keywords():
+    # cas réel raté : le concours HALO de White Circle publié sur Luma
+    assert luma.KEYWORDS.search("Largest Post-Training Competition Ever")
+    assert luma.KEYWORDS.search("Concours de fine-tuning de LLM")
+    assert not luma.KEYWORDS.search("Afterwork IA et networking")
+
+
+def test_luma_discover_paginates():
+    pages = [{"entries": [{"event": {"api_id": "a"}}], "has_more": True, "next_cursor": "c1"},
+             {"entries": [{"event": {"api_id": "b"}}], "has_more": False, "next_cursor": None}]
+    seen = []
+
+    def handler(request):
+        seen.append(dict(request.url.params))
+        return httpx.Response(200, json=pages[len(seen) - 1])
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    feed = luma.discover(client, luma.AI_CATEGORY)
+    assert [e["event"]["api_id"] for e in feed["entries"]] == ["a", "b"]
+    assert seen[0]["latitude"] == "48.8566" and seen[1]["pagination_cursor"] == "c1"
 
 
 def test_agorize_parse_open_only():

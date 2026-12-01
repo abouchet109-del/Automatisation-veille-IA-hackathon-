@@ -11,8 +11,8 @@
     "ia_technique": {
       "poids": 1.0,
       "description": "Hackathons IA techniques : cybersécurité/IA, agents et harness LLM, IA appliquée",
-      "mots_cles": ["LLM", "agent", "agentic", "multi-agent", "harness", "RAG", "AI security", "AI safety", "red teaming", "prompt injection", "MCP", "evals", "generative AI", "GenAI", "deep learning", "generathon", "genai-thon", "buildathon", "AI content", "datathon"],
-      "mots_generiques": ["AI", "cybersecurity", "CTF", "security", "generative"]
+      "mots_cles": ["LLM", "agent", "agentic", "multi-agent", "harness", "RAG", "AI security", "AI safety", "red teaming", "prompt injection", "MCP", "evals", "generative AI", "GenAI", "deep learning", "generathon", "genai-thon", "buildathon", "AI content", "datathon", "post-training", "fine-tuning", "RLHF", "reinforcement learning", "reward model", "alignment", "open models", "open-weight", "research competition", "leaderboard"],
+      "mots_generiques": ["AI", "cybersecurity", "CTF", "security", "generative", "competition", "benchmark", "model", "research"]
     },
     "gains_entrepreneurial": {
       "poids": 0.8,
